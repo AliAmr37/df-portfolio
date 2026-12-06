@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity 1 | Ali Amr</title>
+<meta name="description" content="Roles, competencies and gaps for a digital forensic examiner">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="hero"><div class="wrap"><p class="eyebrow">Activity 1 · Professional competencies</p><h1>Digital Forensics Workforce Analysis Based on NICE</h1><p>Roles, competencies and gaps for a digital forensic examiner</p></div></header>
+<nav class="top"><div class="wrap"><a href="index.html">Home</a><a href="index.html#studied">What I studied</a><a href="index.html#skills">Skills</a><a href="activity-1.html" class=on>Activity 1</a><a href="activity-2.html">Activity 2</a><a href="activity-3.html">Activity 3</a><a href="activity-4.html">Activity 4</a></div></nav>
+<main><div class="wrap">
+<h2>1. Introduction</h2>
+<p class="lead">This activity asks which professional roles a digital forensic examiner fills and which competencies each role needs. I used the NICE Workforce Framework for Cybersecurity (NIST SP 800-181 Rev. 1), read the official NICCS role pages, extracted Task, Knowledge and Skill (TKS) statements, and compared them.</p>
+<div class="callout"><strong>Method.</strong> (1) Reviewed the framework structure. (2) Checked each candidate role description against what forensic work involves. (3) Copied applicable TKS IDs from the NICCS role pages. (4) Built a role-to-TKS matrix and a responsibilities table. (5) Analyzed competency gaps. TKS statements are quoted from the framework; the gap analysis and training suggestions are my own assessment and are labelled as such.</div>
+
+<h2>2. The NICE Framework in brief</h2>
+<div class="tablewrap"><table><tr><th>Component</th><th>What it is</th><th>Example</th></tr><tr><td>Work role category</td><td>A high-level grouping of work roles</td><td>Protection and Defense; Investigation</td></tr><tr><td>Work role</td><td>A group of tasks and competencies that describe a job, with a unique ID</td><td>Digital Forensics, PD-WRL-002</td></tr><tr><td>Task (T)</td><td>An activity a person performs</td><td>T1382 Mount a drive image</td></tr><tr><td>Knowledge (K)</td><td>What a person must understand</td><td>K0802 Chain of custody policies and procedures</td></tr><tr><td>Skill (S)</td><td>A learned ability to apply knowledge</td><td>S0589 Preserving digital evidence integrity</td></tr></table></div>
+<p>Statements are separate from roles, so one statement such as S0607 (collecting digital evidence) can belong to several roles. That is why a role has to be checked against its description and not chosen by its name.</p>
+<p>The framework pages I used are labelled as NIST SP 800-181 Rev. 1 components, some shown as version 2.0.0 and some as 1.0.0, so I recorded the version displayed when I read each page. Older books use legacy roles such as Cyber Defense Forensics Analyst (IN-FOR-002); this report uses the current role IDs.</p>
+
+<h2>3. Relevant work roles</h2>
+<div class="tablewrap"><table><tr><th></th><th>Digital Forensics</th><th>Digital Evidence Analysis</th><th>Cybercrime Investigation</th></tr><tr><td>ID and category</td><td>PD-WRL-002, Protection and Defense</td><td>IN-WRL-002, Investigation</td><td>IN-WRL-001, Investigation</td></tr><tr><td>Official description</td><td>Analyzes digital evidence from computer security incidents to derive useful information in support of system and network vulnerability mitigation.</td><td>Identifies, collects, examines and preserves digital evidence using controlled and documented analytical and investigative techniques.</td><td>Investigates cyberspace intrusion incidents and crimes.</td></tr><tr><td>Why it counts</td><td>The examiner role for security incidents: images, artifacts, reporting.</td><td>The most laboratory-oriented role: acquisition, integrity, anti-forensics, lab design.</td><td>Evidence handling plus attribution, proof of offence and court support.</td></tr></table></div>
+<div class="callout"><strong>Role considered and excluded: Incident Response (PD-WRL-003).</strong> It shares evidence skills such as S0589, S0607 and S0608, but its centre of gravity is triage, containment and remediation. The handbook warns against assuming every investigation role is a forensics role, so I kept it as a contrast and did not count it.</div>
+
+<h2>4. Knowledge, skills and tasks</h2>
+<p>Each role has more than a hundred statements, so this is a focused extract of the ones that match forensic duties. Full lists are on the NICCS pages in the references.</p>
+<div class="tablewrap"><table><tr><th>Role</th><th>Example statements</th></tr><tr><td>Digital Forensics</td><td>S0607 collecting digital evidence · S0608 processing digital evidence · T1370 collect intrusion artifacts · T1617 prepare cyber defense reports · K1152 digital evidence extraction tools and techniques</td></tr><tr><td>Digital Evidence Analysis</td><td>T1382 mount a drive image · T1516 detect concealed data · T1542 document the original condition of digital evidence · K0852 anti-forensics tools and techniques · K0853 forensics lab design principles</td></tr><tr><td>Cybercrime Investigation</td><td>T1199 identify digital evidence for analysis · T1207 collect evidence of cyber intrusion incidents · T1510 preserve digital evidence · T1600 prepare investigative reports · K0795 evidence seizure policies · K0802 chain of custody · S0471 examining digital media · S0609 transporting digital evidence</td></tr></table></div>
+
+<h2>5. Competency mapping</h2>
+<p>Mapping the statements to duties shows one clear pattern: an evidence-integrity core (S0589, S0607, S0608, K0802, K1115) appears in every role. The roles then split by purpose.</p>
+<div class="tablewrap"><table><tr><th>Forensic duty</th><th>Main role(s)</th><th>Where it appears in my activities</th></tr><tr><td>Identify evidence sources</td><td>Cybercrime Investigation</td><td>Activity 3, evidence plan</td></tr><tr><td>Acquire and image media</td><td>Digital Evidence Analysis, Digital Forensics</td><td>Activity 2, acquisition steps</td></tr><tr><td>Preserve integrity and chain of custody</td><td>All three roles</td><td>Activities 2 and 3</td></tr><tr><td>Examine file systems and recover deleted data</td><td>Digital Evidence Analysis</td><td>Activity 2</td></tr><tr><td>Build timelines</td><td>Digital Evidence Analysis, Cybercrime Investigation</td><td>Activities 2 and 3</td></tr><tr><td>Report findings</td><td>All three roles</td><td>Every activity</td></tr><tr><td>Handle media at end of life</td><td>No statement found in the three extracts</td><td>Activity 4 uses NIST SP 800-88 instead</td></tr></table></div>
+<p>The last row is a finding, not a gap in the research: none of the three role extracts contains a statement specific to media sanitization, so Activity 4 draws on a separate standard.</p>
+
+<h2>6. Competency gap analysis (my assessment)</h2>
+<ul>
+<li><strong>Essential for an entry-level examiner:</strong> evidence handling and the integrity core, file system knowledge (K0794) and technical reporting (S0834). These are shared by more than one role.</li>
+<li><strong>Skills that need laboratory practice:</strong> live and dead-box acquisition (S0935, S0936), file system analysis (S0860), hashing (S0622), recovering deleted data (T2021), detecting concealed data (T1516) and timeline analysis (T0173). Reading is not enough; Activity 2 is where I practised them.</li>
+<li><strong>Integrity and admissibility:</strong> K0800, K0802, K1115, S0589 and T1542 carry the weight. If these fail, correct technical findings may still be inadmissible.</li>
+<li><strong>Largest gaps for me:</strong> practical acquisition on real hardware and local legal procedure, which need supervised lab hours and exposure to real case documentation.</li>
+</ul>
+<div class="tablewrap"><table><tr><th>Gap area</th><th>Suggested development (my suggestion, not required by the framework)</th></tr><tr><td>Core examination skills</td><td>A vendor-neutral certification such as GIAC GCFE or GCFA, or EC-Council CHFI</td></tr><tr><td>Tool proficiency</td><td>Hands-on practice with Autopsy, The Sleuth Kit, FTK Imager and Volatility on public sample images</td></tr><tr><td>Legal and court awareness</td><td>Study the local evidence law and expert-witness practice (K0800, T1477)</td></tr><tr><td>Memory and malware analysis</td><td>Dedicated coursework (S0599)</td></tr><tr><td>Reporting</td><td>Practise reports that separate findings from opinion (S0834)</td></tr></table></div>
+
+<h2>7. Conclusions and recommendations</h2>
+<p>Digital forensics is not one NICE role. It is spread over Digital Forensics, Digital Evidence Analysis and Cybercrime Investigation, and they overlap on evidence collection, preservation and reporting.</p>
+<ol>
+<li>Build the integrity core first, then add file system and acquisition skills through lab work (Activity 2).</li>
+<li>Practise report writing from the start, because every role includes a reporting task.</li>
+<li>Record the framework version when citing a statement, since IDs and wording change between releases.</li>
+<li>Re-check the role pages before relying on them: the framework is updated, and my pages were read on 4 December 2026.</li>
+</ol>
+<p class="meta"><strong>Limitations.</strong> The statement lists are extracts, and statement counts per role were not independently confirmed beyond what the NICCS pages displayed.</p>
+
+<h2>8. References</h2>
+<ol>
+<li>NIST. NICE Workforce Framework for Cybersecurity (NIST SP 800-181 Rev. 1). <a href="https://www.nist.gov/itl/applied-cybersecurity/nice">nist.gov/itl/applied-cybersecurity/nice</a></li>
+<li>CISA NICCS. NICE Framework overview. <a href="https://niccs.cisa.gov/workforce-development/nice-framework">niccs.cisa.gov/workforce-development/nice-framework</a></li>
+<li>CISA NICCS. Work role: Digital Forensics (PD-WRL-002). <a href="https://niccs.cisa.gov/tools/nice-framework/work-role/digital-forensics">niccs.cisa.gov</a></li>
+<li>CISA NICCS. Work role: Digital Evidence Analysis (IN-WRL-002). <a href="https://niccs.cisa.gov/tools/nice-framework/work-role/digital-evidence-analysis">niccs.cisa.gov</a></li>
+<li>CISA NICCS. Work role: Cybercrime Investigation (IN-WRL-001). <a href="https://niccs.cisa.gov/tools/nice-framework/work-role/cybercrime-investigation">niccs.cisa.gov</a></li>
+<li>CISA NICCS. Work role: Incident Response (PD-WRL-003). <a href="https://niccs.cisa.gov/workforce-development/nice-framework/work-role/incident-response">niccs.cisa.gov</a></li>
+<li>Immersive Labs. Defining NICE Work Roles: Cyber Defense Forensics Analyst (legacy-to-current mapping). <a href="https://www.immersivelabs.com/resources/blog/defining-nice-work-roles-cyber-defense-forensics-analyst">immersivelabs.com</a></li>
+</ol>
+<div class="pager"><a href="index.html">← Home</a><a href="activity-2.html">Activity 2 →</a></div></div></main>
+<footer><div class="wrap">Ali Amr · Digital forensics portfolio. All evidence used is public, synthetic or authorized.</div></footer></body></html>

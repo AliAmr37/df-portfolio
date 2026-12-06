@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home | Ali Amr</title>
+<meta name="description" content="Digital forensics portfolio of Ali Amr: NICE workforce analysis, laboratory design, incident investigation and NIST SP 800-88 sanitization.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="hero home"><div class="wrap"><p class="eyebrow">Cybersecurity undergraduate</p><h1>Ali Amr</h1><p>Digital Forensics Portfolio</p></div></header>
+<nav class="top"><div class="wrap"><a href="index.html" class=on>Home</a><a href="index.html#studied">What I studied</a><a href="index.html#skills">Skills</a><a href="activity-1.html">Activity 1</a><a href="activity-2.html">Activity 2</a><a href="activity-3.html">Activity 3</a><a href="activity-4.html">Activity 4</a></div></nav>
+<main><div class="wrap">
+<h2>About this portfolio</h2>
+<p class="lead">I am Ali Amr, a cybersecurity undergraduate. This portfolio is my record of what I learned in digital forensics, how I applied it in four practical activities, and what I would do next. Everything is written on these pages, so each activity can be read from start to finish without opening any other file.</p>
+<div class="grid">
+<div class="card"><p class="tag">Focus</p><h3>Digital forensics</h3><p>Evidence handling, disk and file system analysis, incident investigation and secure media sanitization.</p></div>
+<div class="card"><p class="tag">Approach</p><h3>Evidence first</h3><p>Every piece of work separates verified facts, claims, assumptions and recommendations, and names its sources.</p></div>
+<div class="card amber"><p class="tag">Standards</p><h3>NIST, NICE, ISO</h3><p>NICE Framework, NIST SP 800-88, NIST SP 800-86 and ISO/IEC 27037.</p></div>
+</div>
+
+<h2 id="studied">What I studied</h2>
+<p>My studies cover six areas. This table shows each idea in plain words and where I used it.</p>
+<div class="tablewrap"><table><tr><th>Topic</th><th>What I learned</th><th>Where I applied it</th></tr><tr><td>Professional roles and competencies</td><td>The NICE Framework (NIST SP 800-181 Rev. 1) describes a job as a work role made of Tasks, Knowledge and Skills. Forensic work is spread over several roles, not one.</td><td>Activity 1</td></tr><tr><td>Evidence preservation and integrity</td><td>Evidence must be copied bit for bit, hashed with SHA-256, handled read-only and tracked in a chain of custody, otherwise correct findings can still be rejected.</td><td>Activities 2 and 3</td></tr><tr><td>Disk and file system forensics</td><td>How a disk is partitioned, how FAT32 stores files and directory entries, why a deleted file can still be recovered, and what timestamps do and do not prove.</td><td>Activity 2</td></tr><tr><td>Incident investigation</td><td>Collecting public information, grading sources, separating fact from claim from assumption, building competing hypotheses and planning which evidence to acquire.</td><td>Activity 3</td></tr><tr><td>Secure media sanitization</td><td>Choosing Clear, Purge or Destroy from the sensitivity of the data and the fate of the media, and proving the result with verification.</td><td>Activity 4</td></tr><tr><td>Professional, ethical and legal practice</td><td>Use authorized data only, keep evidence confidential, document every action, and never state a conclusion the evidence does not support.</td><td>All activities</td></tr></table></div>
+
+<h2>The four activities</h2>
+<a class="act" href="activity-1.html"><p class="tag">Activity 1 · Professional competencies</p><h3>Digital Forensics Workforce Analysis Based on NICE</h3><p>Which NICE work roles make up a digital forensic examiner, what each must know and do, and where a student's gaps are.</p><p class="more">Read the full activity →</p></a>
+<a class="act" href="activity-2.html"><p class="tag">Activity 2 · Laboratory design</p><h3>Laboratory Instruction: Disk and File System Forensics</h3><p>A reproducible lab that recovers evidence of data copying from a USB disk image, with commands, expected results, verification and troubleshooting.</p><p class="more">Read the full activity →</p></a>
+<a class="act" href="activity-3.html"><p class="tag">Activity 3 · Incident investigation</p><h3>Investigation of the Digital Billboard Hack in Giza</h3><p>A source-graded investigation of a hacked advertising screen: facts, claims, hypotheses, evidence plan and timeline.</p><p class="more">Read the full activity →</p></a>
+<a class="act" href="activity-4.html"><p class="tag">Activity 4 · Secure data sanitization</p><h3>Storage Media Sanitization Based on NIST SP 800-88</h3><p>How to choose and verify Clear, Purge or Destroy for a hard disk, an SSD and a USB drive.</p><p class="more">Read the full activity →</p></a>
+
+<h2 id="skills">Skills I practised</h2>
+<div class="grid">
+<div class="card"><h3>Evidence handling</h3><p>Chain of custody, read-only handling, SHA-256 hashing, verification of copies.</p></div>
+<div class="card"><h3>Disk analysis</h3><p>The Sleuth Kit (mmls, fsstat, fls, istat, icat, blkls, mactime), plus Autopsy and FTK Imager as cross-checks.</p></div>
+<div class="card"><h3>Investigation</h3><p>Source grading, hypothesis testing, timelines and evidence acquisition planning.</p></div>
+<div class="card"><h3>Standards</h3><p>NICE, NIST SP 800-88, NIST SP 800-86 and ISO/IEC 27037.</p></div>
+<div class="card"><h3>Technical writing</h3><p>Reports that separate findings from opinion and cite their sources.</p></div>
+<div class="card"><h3>Ethics</h3><p>Authorized data only, confidentiality and honest limits on conclusions.</p></div>
+</div>
+
+<h2>Reflection</h2>
+<p class="lead">The main lesson I took from digital forensics is that digital forensics is about what can be proven. A copy has to be shown to be exact before anything is analyzed. A timeline has to say which clock it trusts. A finding has to say what the evidence does not show. Writing the four activities taught me to keep facts, assumptions and recommendations apart and to name the source of every claim.</p>
+<div class="grid">
+<div class="card good"><h3>What worked well</h3><p>Using one habit in every activity: record the source, the method and the result, then state the limits.</p></div>
+<div class="card"><h3>What I want to improve</h3><p>More hands-on time with memory and network forensics, and with court-ready reporting.</p></div>
+<div class="card amber"><h3>Next steps</h3><p>Repeat the Activity 2 lab on NTFS and ext4, and study memory forensics with Volatility.</p></div>
+</div>
+<div class="pager"><span></span><a href="activity-1.html">Activity 1 →</a></div></div></main>
+<footer><div class="wrap">Ali Amr · Digital forensics portfolio. All evidence used is public, synthetic or authorized.</div></footer></body></html>

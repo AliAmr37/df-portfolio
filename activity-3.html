@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity 3 | Ali Amr</title>
+<meta name="description" content="A source-graded, evidence-based investigation using public information only">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="hero"><div class="wrap"><p class="eyebrow">Activity 3 · Incident investigation</p><h1>Investigation of the Digital Billboard Hack in Giza</h1><p>A source-graded, evidence-based investigation using public information only</p></div></header>
+<nav class="top"><div class="wrap"><a href="index.html">Home</a><a href="index.html#studied">What I studied</a><a href="index.html#skills">Skills</a><a href="activity-1.html">Activity 1</a><a href="activity-2.html">Activity 2</a><a href="activity-3.html" class=on>Activity 3</a><a href="activity-4.html">Activity 4</a></div></nav>
+<main><div class="wrap">
+<h2>1. Introduction and scope</h2>
+<p class="lead">On Thursday 29 October 2026 a large digital billboard on the 26th of July Corridor in Giza, near Sheikh Zayed and the 6th of October area, showed sexually explicit footage. This activity investigates the incident as a digital forensics investigator would: gather public information, grade each source, identify possible digital evidence, plan acquisition and preservation, reconstruct a timeline and weigh competing explanations. No system or account was accessed; only public information was used.</p>
+<div class="callout"><strong>Location wording.</strong> The handbook calls this the "6th of October District". The sources I found place the screen on the 26th of July Corridor in Giza governorate and none uses the phrase "6th of October District". I kept the handbook title and recorded the difference instead of changing the facts.</div>
+
+<h2>2. Fact, claim and assumption</h2>
+<p>The handbook asks students to distinguish actual findings, assumptions and recommendations. I applied the same rule to every statement about the incident.</p>
+<div class="tablewrap"><table><tr><th>Status</th><th>Statement</th><th>Basis</th></tr><tr><td>Reported fact</td><td>The explicit footage appeared on a large digital screen on 29 October 2026 on the 26th of July Corridor, Giza.</td><td>Several independent news reports</td></tr><tr><td>Official statement</td><td>The Interior Ministry said the screen was operated by an Egyptian outdoor advertising company, which uses an international company to distribute ad content, and that the international provider's website or platform was breached.</td><td>Interior Ministry statement as reported by news outlets; the ministry did not name the provider</td></tr><tr><td>Reported by one outlet</td><td>The operator was named as Al Arabia United.</td><td>Ahram Online (read through a search excerpt only)</td></tr><tr><td>Reported fact</td><td>The operator suspended broadcasts on its screens while it fixed the breach, and legal proceedings were started.</td><td>News reports</td></tr><tr><td>Reported fact</td><td>Footage appeared on screens in several countries at the same time. Similar incidents were reported in Kluang, Malaysia and Campo Maior, Brazil.</td><td>News reports; no exact dates given</td></tr><tr><td>Unverified claim</td><td>A Telegram group called Leakers$ claimed responsibility, said it exploited software that pushes content to LED screens and found thousands of exposed systems with an automated scan, and said there was no ransom motive.</td><td>The group's own claim; not independently verified</td></tr><tr><td>Unverified claim</td><td>Claims that the attack came from Iraq or China.</td><td>Unconfirmed</td></tr><tr><td>Assumption</td><td>The same weakness affected all affected screens.</td><td>Inferred from simultaneous appearance in several countries; not proven</td></tr></table></div>
+<p>Earlier, a similar case was reported in Baghdad in August 2023, when LED screens were shut down after a hacker broadcast. It shows the type of incident is not new, but it is not evidence about this one.</p>
+
+<h2>3. Source register</h2>
+<p>I recorded twelve public sources (labelled S01 to S12) with access date 4 December 2026 and graded each one for reliability. I treated official statements and established news outlets as stronger than a single outlet or a group's own claim, and I noted when I read only a search excerpt. The sources came from Egyptian and international news outlets (including Masrawy, Ahram Online, Egyptian Streets, Euronews Arabic, Egypt Daily News, Akhbar El Yom), technology and security outlets (Gizmodo, Malwarebytes, VG Times), a regional outlet (K24) and a security commentary piece. A source that repeats a claim is not independent confirmation of it.</p>
+
+<h2>4. Competing hypotheses</h2>
+<div class="tablewrap"><table><tr><th>Hypothesis</th><th>What it says</th><th>What would support it</th></tr><tr><td>H1 Central platform compromise</td><td>The international content-distribution platform was breached and pushed the footage to screens in several countries.</td><td>Matches the Interior Ministry statement and simultaneous appearance in several countries. Platform logs would confirm it.</td></tr><tr><td>H2 Software or controller flaw</td><td>A flaw in the screen controller or content-pushing software was exploited.</td><td>Matches the Leakers$ claim about exposed software. Controller logs and exposure scans would test it.</td></tr><tr><td>H3 Credential compromise</td><td>Stolen or weak credentials gave access to the platform or the screens.</td><td>Authentication logs and account activity would show unusual logins.</td></tr><tr><td>H4 Insider or error</td><td>A person with legitimate access, or a mistake, caused the content to be uploaded.</td><td>Operator upload records and staff access logs would show who scheduled the content.</td></tr></table></div>
+<p>H1 and H3 can both be true, and H2 may describe the same weakness as H1 seen from the attackers' side. I did not declare any hypothesis the answer, because no forensic evidence has been examined.</p>
+
+<h2>5. Potential digital evidence</h2>
+<p>I planned eight evidence items that a real investigator would request, from the screen itself outward to the wider platform and public record. The groups are:</p>
+<ul>
+<li><strong>At the screen:</strong> the controller or media player and its local logs, the content that was played, and the screen's network configuration.</li>
+<li><strong>At the operator:</strong> content scheduling and upload records, user accounts and access logs.</li>
+<li><strong>At the provider:</strong> the distribution platform's logs, web server and authentication records, and records of which screens received which content.</li>
+<li><strong>In the network:</strong> firewall and traffic records between the platform and the screens.</li>
+<li><strong>In the public record:</strong> archived copies of the news reports and of the Telegram claim.</li>
+</ul>
+
+<h2>6. Acquisition and preservation plan</h2>
+<ol>
+<li><strong>Authority first.</strong> Only the operator, provider or law enforcement can authorize collection; I did not touch any system.</li>
+<li><strong>Order of volatility.</strong> Collect the most perishable data first (live controller state and recent logs), then stored logs, then archives.</li>
+<li><strong>Capture without altering.</strong> Use forensic copies and read-only handling; record the tool, time and person for each action.</li>
+<li><strong>Prove integrity.</strong> Hash every item with SHA-256 at collection and again at every transfer.</li>
+<li><strong>Chain of custody.</strong> Log who held each item, when, where and why, using the template in the report.</li>
+<li><strong>Preserve public sources.</strong> Save a dated copy of each web page, because news pages and posts can change or disappear.</li>
+</ol>
+
+<h2>7. Timeline</h2>
+<div class="tablewrap"><table><tr><th>When</th><th>Event</th><th>Status</th></tr><tr><td>Thursday 29 October 2026</td><td>Explicit footage appears on the billboard on the 26th of July Corridor, Giza</td><td>Reported fact</td></tr><tr><td>29 to 30 October 2026</td><td>The Interior Ministry says the international provider's platform was breached; the operator suspends broadcasts on its screens</td><td>Official statement</td></tr><tr><td>Around the same time</td><td>Similar incidents reported in Kluang (Malaysia) and Campo Maior (Brazil); exact dates not given</td><td>Reported, undated</td></tr><tr><td>Unknown</td><td>Leakers$ claims responsibility on Telegram</td><td>Unverified claim</td></tr><tr><td>Unknown</td><td>Time of the initial intrusion and of the content change</td><td>Not available from public sources</td></tr></table></div>
+<p>Dates and times are shown in the form the sources gave. I did not convert time zones I could not verify.</p>
+
+<h2>8. Findings and conclusion</h2>
+<ul>
+<li>The public record supports that a digital billboard in Giza showed explicit content on 29 October 2026 and that officials attribute it to a breach at an international ad provider.</li>
+<li>The cause, the intrusion method and the identity of the attacker cannot be established from public sources. The Leakers$ claim is plausible but unverified, and I treated it as a lead, not a finding.</li>
+<li>Simultaneous appearance in several countries favours a central point of failure (H1) over a local one, but this is an inference, not proof.</li>
+<li>The next step in a real case is evidence acquisition under authority, following Section 6.</li>
+</ul>
+<p class="meta"><strong>Limitations.</strong> Some sources were read only through search excerpts, no technical evidence was available, and exact timings of the intrusion are unknown.</p>
+
+<h2>9. References</h2>
+<p>Twelve public sources (register S01 to S12) read on 4 December 2026, plus the standards used for the method: NIST SP 800-86 (<a href="https://doi.org/10.6028/NIST.SP.800-86">doi.org</a>) and ISO/IEC 27037:2012 (<a href="https://www.iso.org/standard/44381.html">iso.org</a>).</p>
+<div class="pager"><a href="activity-2.html">← Activity 2</a><a href="activity-4.html">Activity 4 →</a></div></div></main>
+<footer><div class="wrap">Ali Amr · Digital forensics portfolio. All evidence used is public, synthetic or authorized.</div></footer></body></html>

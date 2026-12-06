@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity 2 | Ali Amr</title>
+<meta name="description" content="Recovering evidence of data copying from a USB disk image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="hero"><div class="wrap"><p class="eyebrow">Activity 2 · Laboratory design</p><h1>Laboratory Instruction: Disk and File System Forensics</h1><p>Recovering evidence of data copying from a USB disk image</p></div></header>
+<nav class="top"><div class="wrap"><a href="index.html">Home</a><a href="index.html#studied">What I studied</a><a href="index.html#skills">Skills</a><a href="activity-1.html">Activity 1</a><a href="activity-2.html" class=on>Activity 2</a><a href="activity-3.html">Activity 3</a><a href="activity-4.html">Activity 4</a></div></nav>
+<main><div class="wrap">
+<h2>1. Laboratory overview</h2>
+<p class="lead">This lab teaches a student to acquire a forensic image of a USB drive, prove the copy is exact, examine its partition table and FAT32 file system, recover deleted files, find a file hidden behind a false extension and build a timeline of a copy session. I chose the handbook topic <em>Disk and File System Forensics</em>.</p>
+<div class="tablewrap"><table><tr><th>Item</th><th>Detail</th></tr><tr><td>Level and time</td><td>Intermediate; about 3 hours</td></tr><tr><td>Tools</td><td>The Sleuth Kit (primary), dd, sha256sum; Autopsy and FTK Imager as cross-check</td></tr><tr><td>Environment</td><td>SIFT Workstation or Ubuntu 24.04 in an isolated virtual machine, network off</td></tr><tr><td>Evidence</td><td>A synthetic 64 MiB USB image built by a script, so it is authorized and reproducible</td></tr><tr><td>Process</td><td>Follows the four NIST SP 800-86 steps: identify and acquire, process, analyze, report</td></tr></table></div>
+
+<h2>2. Learning objectives</h2>
+<ul>
+<li>Build an isolated, read-only examination environment.</li>
+<li>Acquire a bit-for-bit image and prove it with matching SHA-256 hashes.</li>
+<li>Read the partition table and FAT32 layout of an unknown image.</li>
+<li>List allocated and deleted files and recover deleted content by entry number.</li>
+<li>Detect a file whose extension does not match its content.</li>
+<li>Interpret FAT timestamps, build a timeline and search unallocated space.</li>
+<li>Compare actual with expected results and write a finding that states what the evidence does not show.</li>
+</ul>
+
+<h2>3. Investigation scenario</h2>
+<p>Nile Delta Logistics, a fictional company, suspects that a network engineer copied confidential files to a USB drive before resigning. Security seized the drive on his last day. Legal authorized an examination of the drive only.</p>
+<div class="callout"><strong>Hypothesis.</strong> Before leaving, the employee copied confidential pricing, client, merger and salary files to the drive, then deleted the most sensitive ones to hide the copying.</div>
+<p>The examination must answer six questions: is the image an exact copy; how is the drive partitioned; which files are present and which deleted; can deleted files be recovered; is any file disguised; and when were the files copied.</p>
+
+<h2>4. Required hardware and software</h2>
+<div class="tablewrap"><table><tr><th>Category</th><th>Requirement</th></tr><tr><td>Hardware</td><td>Laptop or PC, 8 GB RAM, 4 CPU cores, 40 GB free disk space</td></tr><tr><td>Hypervisor</td><td>VirtualBox or VMware Workstation Player</td></tr><tr><td>Operating system</td><td>SIFT Workstation or Ubuntu 24.04 LTS</td></tr><tr><td>Forensic software</td><td>The Sleuth Kit 4.x (mmls, fsstat, fls, istat, icat, blkls, tsk_recover, mactime); dd; sha256sum; file; strings</td></tr><tr><td>GUI alternatives</td><td>Autopsy 4.x; FTK Imager</td></tr><tr><td>Dataset builder</td><td>dosfstools, mtools, libfaketime, fdisk</td></tr><tr><td>Isolation</td><td>VM network adapter disabled, shared folders and clipboard off, snapshot taken before starting</td></tr></table></div>
+<p>The Sleuth Kit is the primary tool because every action is a command that can be logged and repeated. Autopsy is built on The Sleuth Kit, so it gives a cheap second check. Volatility, Wireshark and Eric Zimmerman's tools target memory, network and Windows artifacts, so they are not used in this topic.</p>
+
+<h2>5. Laboratory workflow</h2>
+<p>The workflow has one integrity gate: no analysis starts until the hash of the source image and the working image match.</p>
+<ol>
+<li><strong>Source image:</strong> locked read-only and hashed.</li>
+<li><strong>Acquire:</strong> copy with <code>dd</code> to a working image.</li>
+<li><strong>Verify integrity:</strong> SHA-256 of source equals SHA-256 of image; if not, acquire again.</li>
+<li><strong>Disk layout:</strong> <code>mmls</code>, <code>fsstat</code>.</li>
+<li><strong>Files and deletions:</strong> <code>fls</code>, <code>istat</code>, <code>icat</code>.</li>
+<li><strong>Timeline and file types:</strong> <code>mactime</code>, <code>file</code>, <code>blkls</code>.</li>
+<li><strong>Cross-check:</strong> Autopsy and FTK Imager.</li>
+<li><strong>Findings:</strong> compare with the answer key; separate fact from inference.</li>
+<li><strong>Preserve:</strong> hash all outputs and re-hash both images.</li>
+</ol>
+<p>Folders: <code>src/</code> source (read-only), <code>ev/</code> working image (read-only), <code>out/</code> the only place new files are written, <code>logs/</code> terminal recording and hashes.</p>
+
+<h2>6. Evidence description</h2>
+<p>The image is 67,108,864 bytes with an MBR partition table and one FAT32 partition starting at sector 2048 (label NILEUSB). A script, <a href="files/build_case.sh">build_case.sh</a>, builds it from invented data. The planted content is the answer key:</p>
+<div class="tablewrap"><table><tr><th>File</th><th>State</th><th>Size (bytes)</th><th>Original last written (UTC)</th><th>Copied to drive (UTC)</th><th>Planted feature</th></tr><tr><td>Documents/Q3_Pricing_Sheet.csv</td><td>Present</td><td>90</td><td>2026-03-02 09:15:00</td><td>2026-05-28 17:42:10</td><td>Confidential pricing</td></tr><tr><td>Documents/Client_List_2026.csv</td><td>Present</td><td>154</td><td>2026-04-10 14:30:00</td><td>2026-05-28 17:42:40</td><td>Client contracts</td></tr><tr><td>Documents/Merger_Plan_CONFIDENTIAL.txt</td><td>Deleted</td><td>112</td><td>2026-05-05 11:00:00</td><td>2026-05-28 17:43:14</td><td>Board-only merger plan</td></tr><tr><td>Documents/Salary_Review_2026.csv</td><td>Deleted</td><td>72</td><td>2026-05-12 16:45:00</td><td>2026-05-28 17:43:50</td><td>Salary data</td></tr><tr><td>Personal/Holiday_Budget.jpg</td><td>Present</td><td>154</td><td>2026-04-10 14:30:00</td><td>2026-05-28 17:44:20</td><td>Client list under a false .jpg name</td></tr><tr><td>Personal/CV_Draft.txt</td><td>Present</td><td>42</td><td>2026-01-20 08:00:00</td><td>2026-05-28 17:45:04</td><td>Personal file, not relevant</td></tr></table></div>
+<p>The reference SHA-256 of the built image is <code>da8084f3fea6ae4a4d7959c3405bde3886c1cf03d35801ff41219e38007f6d18</code> on Ubuntu 24.04 with dosfstools 4.2, mtools 4.0.43 and libfaketime 0.9.10. Other tool versions may give a different image hash; file-level hashes do not depend on it.</p>
+
+<h2>7. Laboratory configuration</h2>
+<pre><code>sudo apt-get update
+sudo apt-get install -y sleuthkit dosfstools mtools libfaketime fdisk file
+export TZ=UTC
+mkdir -p ~/case01/{src,ev,out/recovered,logs,notes}
+cd ~/case01
+script -a logs/terminal_session.log     # records every command and output</code></pre>
+<p>Setting <code>TZ=UTC</code> makes timestamps print in UTC so they match the expected results.</p>
+
+<h2>8. Step-by-step procedure</h2>
+<h3>Phase A: Preparation and acquisition</h3>
+<p><strong>Step 1.</strong> Build the evidence image, then <strong>Step 2</strong> hash it and lock it read-only.</p>
+<pre><code>./build_case.sh src/suspect_usb_source.dd
+sha256sum src/suspect_usb_source.dd | tee out/source.sha256
+chmod 444 src/suspect_usb_source.dd</code></pre>
+<p><strong>Step 3.</strong> Acquire the working image. On a real case the drive would sit behind a hardware write blocker; here the read-only file stands in for it.</p>
+<pre><code>dd if=src/suspect_usb_source.dd of=ev/case01_usb.dd bs=4M conv=noerror,sync status=progress</code></pre>
+<p><strong>Step 4.</strong> Verify the copy. The two hashes must be identical before any analysis.</p>
+<pre><code>sha256sum ev/case01_usb.dd | tee out/image.sha256
+diff &lt;(cut -d&#x27; &#x27; -f1 out/source.sha256) &lt;(cut -d&#x27; &#x27; -f1 out/image.sha256) &amp;&amp; echo &quot;HASH MATCH&quot;
+chmod 444 ev/case01_usb.dd</code></pre>
+<h3>Phase B: File system examination</h3>
+<p><strong>Step 5.</strong> Read the partition table; the start sector (2048) becomes the offset for every later command.</p>
+<pre><code>mmls ev/case01_usb.dd</code></pre><pre><code>DOS Partition Table
+Offset Sector: 0
+Units are in 512-byte sectors
+
+      Slot      Start        End          Length       Description
+000:  Meta      0000000000   0000000000   0000000001   Primary Table (#0)
+001:  -------   0000000000   0000002047   0000002048   Unallocated
+002:  000:000   0000002048   0000131071   0000129024   Win95 FAT32 (0x0c)</code></pre>
+<p><strong>Step 6.</strong> Inspect the file system with <code>fsstat -o 2048 ev/case01_usb.dd</code>. Expected: FAT32, volume label NILEUSB, data area starting at sector 2018.</p>
+<p><strong>Step 7.</strong> List all files; <code>*</code> marks a deleted entry.</p>
+<pre><code>fls -r -p -o 2048 ev/case01_usb.dd</code></pre><pre><code>d/d 5:   Documents
+r/r 23:  Documents/Q3_Pricing_Sheet.csv
+r/r 26:  Documents/Client_List_2026.csv
+r/r * 30: Documents/Merger_Plan_CONFIDENTIAL.txt
+r/r * 33: Documents/Salary_Review_2026.csv
+d/d 7:   Personal
+r/r 39:  Personal/Holiday_Budget.jpg
+r/r 41:  Personal/CV_Draft.txt</code></pre>
+<p><strong>Step 8.</strong> Read the metadata of a deleted entry with <code>istat -o 2048 ev/case01_usb.dd 30</code>. Expected: <em>Not Allocated</em>, size 112, name starting with an underscore (FAT overwrites the first character of a deleted name), Written 2026-05-05 11:00:00, Created 2026-05-28 17:43:14, data in sector 2023.</p>
+<p><strong>Step 9.</strong> Recover each file by entry number with <code>icat</code>, then hash the results.</p>
+<pre><code>icat -o 2048 ev/case01_usb.dd 30 &gt; out/recovered/Merger_Plan_CONFIDENTIAL.txt
+# repeat for entries 33, 26, 39, 23, 41 with the matching file names
+cd out/recovered &amp;&amp; sha256sum * | tee ../recovered.sha256</code></pre><div class="tablewrap"><table><tr><th>File</th><th>SHA-256</th></tr><tr><td>CV_Draft.txt</td><td>9a42e6b28445bff421d728f4ddf262fa71cb8763d1e2068fbf1c31a80c8b181e</td></tr><tr><td>Client_List_2026.csv</td><td>338fe90996d462a9b2e5eda1d0d3bd4c3b644e1d7084d6372175242e3460fd9a</td></tr><tr><td>Holiday_Budget.jpg</td><td>338fe90996d462a9b2e5eda1d0d3bd4c3b644e1d7084d6372175242e3460fd9a</td></tr><tr><td>Merger_Plan_CONFIDENTIAL.txt</td><td>f4d475d0fb4ffc4a1ad542cf28c01a2d5e80bc497204e1a44a75894f9369a202</td></tr><tr><td>Q3_Pricing_Sheet.csv</td><td>88de4b44a4d7a7a4dda690c0a85ac0c52c022824753bf29e345a6334e2c01d20</td></tr><tr><td>Salary_Review_2026.csv</td><td>09c2642deb542673b9c4da44fbce825f749c5df3f2033b2646f8b25374a7253e</td></tr></table></div>
+<p>Client_List_2026.csv and Holiday_Budget.jpg have the same hash, so they are the same content under two names. The recovered merger plan names Project Lotus, a proposed acquisition of Cairo Freight Co.</p>
+<h3>Phase C: Analysis</h3>
+<p><strong>Step 10.</strong> Check types: <code>file *</code> in the recovered folder reports <code>Holiday_Budget.jpg: CSV ASCII text</code>. A real JPEG would report JPEG image data, so the extension is false.</p>
+<p><strong>Step 11.</strong> Build the timeline.</p>
+<pre><code>fls -r -m / -o 2048 ev/case01_usb.dd &gt; out/body.txt
+mactime -b out/body.txt -d -z UTC &gt; out/timeline.csv</code></pre>
+<p><strong>Step 12.</strong> Interpret. All six files were created on the drive between 17:42:10 and 17:45:04 UTC on 2026-05-28, while their last-written times range from January to May 2026. That pattern fits files copied in one session from another source, not authored on the drive.</p>
+<p><strong>Step 13.</strong> Search unallocated space: <code>blkls -o 2048 ev/case01_usb.dd | strings -t d | grep -i -E 'confidential|lotus|E-100'</code>. The deleted merger text and three salary rows are still found, confirming the content is on disk even though the directory entries are deleted.</p>
+<h3>Phase D: Cross-check and preservation</h3>
+<p><strong>Step 14.</strong> Repeat in Autopsy: add the image, enable File Type Identification, Extension Mismatch Detector and Keyword Search, then check that the Deleted Files node lists the two deleted files and the mismatch node flags Holiday_Budget.jpg. The Autopsy documentation notes the detector flags files whose extension does not match the detected type and can give false positives.</p>
+<p><strong>Step 15.</strong> Hash all outputs and re-hash both images; the image hashes must be unchanged, which shows the examination did not alter the evidence.</p>
+
+<h2>9. Results and technical analysis</h2>
+<div class="callout good"><strong>What the evidence shows.</strong>
+<ul>
+<li>Six files were created on the drive within about three minutes, while their last-written times are weeks or months older. This fits one copy session.</li>
+<li>The two most sensitive files (merger plan and salary review) are deleted, but their content is intact in unallocated clusters, so the clean-up was incomplete.</li>
+<li>Holiday_Budget.jpg holds the client list under a harmless name, which is consistent with concealment.</li>
+</ul></div>
+<div class="callout"><strong>What the evidence does not show.</strong>
+<ul>
+<li>Who copied the files: the drive has no user account.</li>
+<li>When the files were deleted: FAT keeps no deletion time.</li>
+<li>Whether the data left the premises or was used.</li>
+<li>The creation and access times depend on the clock of the computer that wrote them, which was not verified.</li>
+</ul></div>
+<p><strong>Conclusion on the hypothesis:</strong> the evidence supports the copying part and is consistent with an attempt to hide it. It does not prove intent or identity. Follow-up evidence would be the source workstation's USB logs, e-mail records and the employee's account activity.</p>
+<div class="todo"><strong>My own run:</strong> add the screenshots and the actual outputs from my run of the lab here (hash match, mmls, fls, recovered files, timeline), and compare them with the expected results above.</div>
+
+<h2>10. Verification procedures</h2>
+<div class="tablewrap"><table><tr><th>Check</th><th>Method</th><th>Pass condition</th></tr><tr><td>V1 Acquisition integrity</td><td>Compare source and image hashes</td><td>Identical</td></tr><tr><td>V2 Evidence unchanged</td><td>Re-hash both images at the end</td><td>Same as V1</td></tr><tr><td>V3 Recovered content exact</td><td>Compare recovered hashes with the table in Step 9</td><td>All six match</td></tr><tr><td>V4 Second recovery method</td><td>Run tsk_recover and hash its files</td><td>Same six hashes (matched in the reference run)</td></tr><tr><td>V5 Second tool</td><td>Autopsy or FTK Imager lists the same deleted files and times</td><td>Same names and times</td></tr><tr><td>V6 Reproducible dataset</td><td>Build a second image and hash it</td><td>Same hash on the same tool versions</td></tr></table></div>
+<p>Peer validation: a second student follows the manual without help and records the steps completed, problems, missing instructions and differences. The manual is revised from that record.</p>
+<div class="todo"><strong>Peer test:</strong> add the name of the peer tester, the problems found and the changes made to the manual.</div>
+
+<h2>11. Troubleshooting</h2>
+<div class="tablewrap"><table><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr><tr><td>Hashes of source and image differ</td><td>Interrupted copy or modified source</td><td>Delete the working image, repeat Step 3 and re-hash</td></tr><tr><td>Image hash differs from the reference value</td><td>Different tool versions</td><td>Not an error: record your own hash and use it throughout</td></tr><tr><td>fls prints nothing or cannot determine the file system</td><td>Wrong offset</td><td>Re-read mmls and use the FAT32 start sector (2048)</td></tr><tr><td>Times are off by hours</td><td>TZ is not UTC</td><td>Run export TZ=UTC and repeat Step 11</td></tr><tr><td>Permission denied writing to ev/ or src/</td><td>Evidence is locked on purpose</td><td>Write only to out/ and logs/</td></tr><tr><td>Autopsy shows many extension mismatches</td><td>Detector gives false positives on text files</td><td>Review each hit against Step 10</td></tr></table></div>
+
+<h2>12. Conclusion</h2>
+<p>The lab gives a repeatable path from a seized USB image to a findings report, with a command, an expected result and a check at every critical point. A synthetic image keeps it legal and safe and gives an exact answer key. Its limits are one file system (FAT32) and one small image; encrypted volumes, NTFS or ext4 journaling and wiped free space are natural extensions.</p>
+
+<h2>13. References</h2>
+<ol>
+<li>Kent, K., Chevalier, S., Grance, T., Dang, H. (2006). Guide to Integrating Forensic Techniques into Incident Response, NIST SP 800-86. <a href="https://doi.org/10.6028/NIST.SP.800-86">doi.org/10.6028/NIST.SP.800-86</a></li>
+<li>ISO/IEC 27037:2012. Guidelines for identification, collection, acquisition and preservation of digital evidence. <a href="https://www.iso.org/standard/44381.html">iso.org</a></li>
+<li>The Sleuth Kit. <a href="https://www.sleuthkit.org/">sleuthkit.org</a></li>
+<li>Autopsy. <a href="https://www.autopsy.com/">autopsy.com</a>; Extension Mismatch Detector documentation (4.22.0). <a href="https://sleuthkit.org/autopsy/docs/user-docs/4.22.0/extension_mismatch_detector_page.html">sleuthkit.org</a></li>
+<li>SANS SIFT Workstation. <a href="https://www.sans.org/tools/sift-workstation/">sans.org</a></li>
+<li>Carrier, B. (2005). File System Forensic Analysis. Addison-Wesley.</li>
+</ol>
+<p class="meta">Build script used for the evidence image: <a href="files/build_case.sh">files/build_case.sh</a> (synthetic data only).</p>
+<div class="pager"><a href="activity-1.html">← Activity 1</a><a href="activity-3.html">Activity 3 →</a></div></div></main>
+<footer><div class="wrap">Ali Amr · Digital forensics portfolio. All evidence used is public, synthetic or authorized.</div></footer></body></html>

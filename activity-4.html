@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity 4 | Ali Amr</title>
+<meta name="description" content="Choosing, applying and verifying Clear, Purge or Destroy">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="hero"><div class="wrap"><p class="eyebrow">Activity 4 · Secure data sanitization</p><h1>Storage Media Sanitization Based on NIST SP 800-88</h1><p>Choosing, applying and verifying Clear, Purge or Destroy</p></div></header>
+<nav class="top"><div class="wrap"><a href="index.html">Home</a><a href="index.html#studied">What I studied</a><a href="index.html#skills">Skills</a><a href="activity-1.html">Activity 1</a><a href="activity-2.html">Activity 2</a><a href="activity-3.html">Activity 3</a><a href="activity-4.html" class=on>Activity 4</a></div></nav>
+<main><div class="wrap">
+<h2>1. Introduction</h2>
+<p class="lead">Deleting a file or formatting a drive does not remove the data. Before storage media is reused, recycled or discarded, it has to be sanitized so the information cannot be recovered. This activity applies NIST SP 800-88 to three kinds of media: a hard disk drive, a solid-state drive and a USB flash drive.</p>
+<div class="callout"><strong>Which version.</strong> The current revision is NIST SP 800-88 Rev. 2 (September 2025), which replaces Rev. 1 (December 2014). The handbook uses the Rev. 1 terms Clear, Purge and Destroy, which Rev. 2 still uses. Rev. 2 shifts the focus to running a media sanitization program for the whole organization, covers logical sanitization of cloud and virtual media, and points to current standards instead of giving technique tables.</div>
+
+<h2>2. The three sanitization levels</h2>
+<div class="tablewrap"><table><tr><th>Level</th><th>What it does</th><th>Typical use</th></tr><tr><td>Clear</td><td>Overwrites the user-addressable storage with a logical technique so ordinary recovery tools cannot read the data. A single overwrite pass is enough for modern media.</td><td>Media that stays in the organization and held moderate-sensitivity data</td></tr><tr><td>Purge</td><td>Applies a technique that makes recovery infeasible even with advanced laboratory methods, such as cryptographic erase (CE), the device's secure-erase command, or degaussing.</td><td>Media leaving the organization, or held high-sensitivity data</td></tr><tr><td>Destroy</td><td>Physically destroys the media (for example shredding or disintegration) so it cannot be used or read.</td><td>Media that cannot be purged, or very high-sensitivity data</td></tr></table></div>
+<p>Two checks are separate. <strong>Verification</strong> is the technical test that the method worked. <strong>Validation</strong> is management's acceptance that the process is sound. Rev. 2 uses the term information storage media (ISM) instead of electronic media.</p>
+
+<h2>3. Choosing the method</h2>
+<ol>
+<li>Identify the media type and its data sensitivity.</li>
+<li>Decide the fate of the media: reuse inside the organization, leave the organization, or retire.</li>
+<li>Pick the level: low sensitivity and staying inside leads to Clear; leaving the organization or high sensitivity leads to Purge; a failed purge or the highest sensitivity leads to Destroy.</li>
+<li>Apply the method, verify it, document it, and set the final disposition (reuse, recycle or destroy).</li>
+</ol>
+<div class="tablewrap"><table><tr><th>Media</th><th>Why it needs special care</th><th>Chosen method</th></tr><tr><td>Hard disk drive (HDD)</td><td>Overwriting works because data sits where it was written</td><td>Clear by overwrite; Purge if it leaves the organization</td></tr><tr><td>Solid-state drive (SSD)</td><td>Wear leveling and spare blocks mean an overwrite can miss data, so overwrite alone is not trusted</td><td>Purge by the device's secure-erase or cryptographic erase command, or Destroy</td></tr><tr><td>USB flash drive</td><td>Same flash behaviour as an SSD but usually without a purge command</td><td>Clear by overwrite for reuse; Destroy for sensitive data</td></tr></table></div>
+
+<h2>4. Procedure</h2>
+<p>The commands below are examples for a Linux workstation. They are destructive: confirm the device name before every command, because the wrong device will be wiped.</p>
+<h3>Before touching the device</h3>
+<pre><code>lsblk -o NAME,SIZE,MODEL,SERIAL,TRAN     # identify the device and record model and serial
+sudo smartctl -i /dev/sdX                  # SMART identity (HDD/SSD)</code></pre>
+<h3>Hard disk drive: Clear</h3>
+<pre><code>sudo dd if=/dev/zero of=/dev/sdX bs=4M status=progress</code></pre>
+<h3>SSD: Purge</h3>
+<pre><code>sudo hdparm -I /dev/sdX | grep -i -E &quot;security|erase&quot;     # SATA: check secure-erase support
+sudo nvme format /dev/nvme0n1 --ses=1                      # NVMe: user-data erase (or --ses=2 for cryptographic erase)</code></pre>
+<h3>USB drive: Clear</h3>
+<pre><code>sudo dd if=/dev/zero of=/dev/sdX bs=1M status=progress</code></pre>
+<h3>Verification</h3>
+<p>After Clear, compare the device with zeros and hash a sample; after Purge, check that the drive reports the erase as complete and read back a sample of sectors.</p>
+<pre><code>sudo cmp /dev/zero /dev/sdX                 # reports &quot;EOF on /dev/sdX&quot; if every byte is zero
+sudo sha256sum /dev/sdX                     # hash of a fully zeroed drive is a known value for its size</code></pre>
+
+<h2>5. Sanitization records</h2>
+<p>For each device I use a record with the fields the handbook requires: media description, serial number, data classification, method and tool, operator, verification method, verification result and final disposition. The three records are:</p>
+<div class="tablewrap"><table><tr><th>Record ID</th><th>Media</th><th>Level</th><th>Method</th><th>Final disposition</th></tr><tr><td>SAN-HDD-01</td><td>Hard disk drive</td><td>Clear</td><td>Single-pass overwrite with zeros, then compare with zeros</td><td>Reuse</td></tr><tr><td>SAN-SSD-01</td><td>Solid-state drive</td><td>Purge</td><td>Device secure-erase or cryptographic erase, then read-back sample</td><td>Reuse or recycle</td></tr><tr><td>SAN-USB-01</td><td>USB flash drive</td><td>Clear</td><td>Single-pass overwrite, then compare with zeros</td><td>Reuse</td></tr></table></div>
+<div class="todo"><strong>My own run:</strong> add the real device model and serial number, the screenshots of the commands and their output, and the verification results for each record here.</div>
+
+<h2>6. Conclusion</h2>
+<p>The right method depends on the media type and the data. A hard disk can be cleared by overwriting; flash media needs a purge command or physical destruction because overwriting cannot reach every block. Each sanitization must be verified and recorded so it can be shown to have been done. I would reuse this method as a checklist whenever media leaves my control.</p>
+<p class="meta"><strong>Limitations.</strong> The commands are examples and the tool choice must follow the device's own documentation and the organization's policy.</p>
+
+<h2>7. References</h2>
+<ol>
+<li>Chandramouli, R., Hibbard, D. (2025). Guidelines for Media Sanitization, NIST SP 800-88 Rev. 2. <a href="https://doi.org/10.6028/NIST.SP.800-88r2">doi.org/10.6028/NIST.SP.800-88r2</a></li>
+<li>NIST. SP 800-88 Rev. 2 project page and FAQ. <a href="https://csrc.nist.gov/pubs/sp/800/88/r2/final">csrc.nist.gov</a></li>
+</ol>
+<div class="pager"><a href="activity-3.html">← Activity 3</a><span></span></div></div></main>
+<footer><div class="wrap">Ali Amr · Digital forensics portfolio. All evidence used is public, synthetic or authorized.</div></footer></body></html>
